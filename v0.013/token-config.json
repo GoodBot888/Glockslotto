@@ -1,0 +1,34 @@
+{
+  "tokenMint": "22tekTgH5gP8Cvd5LcwKfj1ohmsgPBqFHrFrmCQtpump",
+  "tokenName": "Your SOL Token",
+  "tokenSymbol": "YOUR",
+  "decimals": 9,
+  "description": "Custom SOL token for GlocksLotto lottery",
+  "instructions": {
+    "setup": [
+      "1. Replace 'YOUR_TOKEN_MINT_ADDRESS_HERE' with your actual token mint address",
+      "2. Update tokenName and tokenSymbol to match your token",
+      "3. Ensure decimals match your token's decimal places",
+      "4. Players will need to have this token to buy lottery tickets",
+      "5. Winners will receive prizes in this token"
+    ],
+    "tokenAccountSetup": [
+      "Players need an Associated Token Account (ATA) for your token",
+      "The lottery program will automatically handle ATA creation if needed",
+      "Escrow token account is owned by the lottery PDA",
+      "All token transfers use SPL Token program"
+    ]
+  },
+  "exampleUsage": {
+    "createLottery": {
+      "ticketPrice": 1000000000,
+      "numbersPerTicket": 6,
+      "numberRange": 49,
+      "durationSlots": 10000
+    },
+    "buyTicket": {
+      "playerNumbers": [7, 14, 23, 31, 42, 49],
+      "requiredTokenBalance": "At least 1 token (1000000000 units)"
+    }
+  }
+}

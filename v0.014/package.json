@@ -1,0 +1,37 @@
+{
+  "name": "glockslotto",
+  "version": "0.1.0",
+  "description": "A Solana lottery program where players pick numbers",
+  "main": "index.js",
+  "scripts": {
+    "build": "anchor build",
+    "test": "anchor test",
+    "deploy": "anchor deploy",
+    "client:build": "cd client && npm run build",
+    "frontend:serve": "cd frontend && python -m http.server 3000",
+    "dev": "concurrently \"npm run client:build\" \"npm run frontend:serve\""
+  },
+  "keywords": [
+    "solana",
+    "lottery",
+    "blockchain",
+    "anchor",
+    "rust"
+  ],
+  "author": "GlocksLotto Team",
+  "license": "MIT",
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.29.0",
+    "@project-serum/anchor": "^0.24.2",
+    "@solana/spl-token": "^0.3.11",
+    "@solana/web3.js": "^1.87.6"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "concurrently": "^8.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

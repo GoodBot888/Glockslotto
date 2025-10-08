@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Phantom Test</title>
+</head>
+<body>
+    <h1>Phantom Wallet Test</h1>
+    <button onclick="testPhantom()">Test Phantom</button>
+    <div id="result"></div>
+
+    <script>
+        function testPhantom() {
+            const result = document.getElementById('result');
+            
+            if (typeof window.solana !== 'undefined') {
+                result.innerHTML = '✅ Phantom detected!<br>';
+                
+                if (window.solana.isPhantom) {
+                    result.innerHTML += '✅ Phantom is ready!<br>';
+                    
+                    window.solana.connect().then(response => {
+                        result.innerHTML += '✅ Connected! Address: ' + response.publicKey.toString();
+                    }).catch(error => {
+                        result.innerHTML += '❌ Connection failed: ' + error.message;
+                    });
+                } else {
+                    result.innerHTML += '❌ Not Phantom wallet';
+                }
+            } else {
+                result.innerHTML = '❌ No Solana wallet detected';
+            }
+        }
+    </script>
+</body>
+</html>

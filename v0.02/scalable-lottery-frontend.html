@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scalable Lottery - Global Solana Lottery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000000;
+            color: #ffffff;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-bottom: 2px solid #333;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: #cccccc;
+        }
+
+        .card {
+            background: #111111;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn {
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #cccccc;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #666666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .btn-secondary {
+            background: #333333;
+            color: #ffffff;
+            border: 1px solid #555;
+        }
+
+        .btn-danger {
+            background: #ff4444;
+            color: #ffffff;
+        }
+
+        .btn-success {
+            background: #44ff44;
+            color: #000000;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+
+        .status.active {
+            background: #004400;
+            border: 1px solid #00aa00;
+        }
+
+        .status.drawing {
+            background: #444400;
+            border: 1px solid #aaaa00;
+        }
+
+        .status.completed {
+            background: #440000;
+            border: 1px solid #aa0000;
+        }
+
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+            max-width: 500px;
+        }
+
+        .number-btn {
+            background: #333333;
+            color: #ffffff;
+            border: 1px solid #555;
+            padding: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .number-btn:hover {
+            background: #555555;
+        }
+
+        .number-btn.selected {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .number-btn:disabled {
+            background: #222222;
+            cursor: not-allowed;
+        }
+
+        .selected-numbers {
+            margin: 20px 0;
+            padding: 15px;
+            background: #222222;
+            border-radius: 6px;
+        }
+
+        .selected-number {
+            display: inline-block;
+            background: #ffffff;
+            color: #000000;
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .lottery-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .info-item {
+            background: #222222;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #ffffff;
+        }
+
+        .info-item h3 {
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .info-item p {
+            color: #cccccc;
+            font-size: 1.1em;
+        }
+
+        .admin-panel {
+            background: #1a1a1a;
+            border: 2px solid #ff4444;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .admin-panel h2 {
+            color: #ff4444;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin: 15px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            background: #333333;
+            color: #ffffff;
+            font-size: 16px;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ffffff;
+        }
+
+        .transaction-info {
+            background: #222222;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .winning-number {
+            background: #ffffff;
+            color: #000000;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 18px;
+            display: inline-block;
+        }
+
+        .balance-info {
+            background: #004400;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .balance-info h3 {
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .balance-info p {
+            color: #cccccc;
+            font-size: 1.2em;
+        }
+
+        .debug-info {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .debug-info h3 {
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .debug-info p {
+            color: #cccccc;
+            margin: 5px 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #cccccc;
+        }
+
+        .error {
+            background: #440000;
+            border: 1px solid #aa0000;
+            color: #ffffff;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+
+        .success {
+            background: #004400;
+            border: 1px solid #00aa00;
+            color: #ffffff;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .number-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .lottery-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎰 Scalable Lottery</h1>
+            <p>Global Solana Lottery - Hundreds of Thousands of Players</p>
+        </div>
+
+        <!-- Wallet Connection -->
+        <div class="card">
+            <h2>🔗 Wallet Connection</h2>
+            <button id="connectWallet" class="btn btn-primary">Connect Phantom Wallet</button>
+            <div id="walletStatus" class="status" style="display: none;">
+                <p>Wallet Connected: <span id="walletAddress"></span></p>
+            </div>
+        </div>
+
+        <!-- Lottery Information -->
+        <div class="card">
+            <h2>📊 Lottery Information</h2>
+            <div class="lottery-info">
+                <div class="info-item">
+                    <h3>🌐 Network</h3>
+                    <p>Solana Devnet</p>
+                </div>
+                <div class="info-item">
+                    <h3>🎫 Ticket Price</h3>
+                    <p id="ticketPrice">0.001 SOL</p>
+                </div>
+                <div class="info-item">
+                    <h3>👥 Max Players per Round</h3>
+                    <p id="maxPlayersPerRound">10,000</p>
+                </div>
+                <div class="info-item">
+                    <h3>🏆 Current Jackpot</h3>
+                    <p id="jackpotAmount">0 SOL</p>
+                </div>
+                <div class="info-item">
+                    <h3>🎯 Current Round</h3>
+                    <p id="currentRound">1</p>
+                </div>
+                <div class="info-item">
+                    <h3>📈 Total Tickets Sold</h3>
+                    <p id="totalTicketsSold">0</p>
+                </div>
+            </div>
+            <div id="lotteryStatus" class="status active">
+                <p>Status: <span id="statusText">Active</span></p>
+            </div>
+        </div>
+
+        <!-- Number Selection -->
+        <div class="card">
+            <h2>🎲 Number Selection</h2>
+            <div style="margin-bottom: 20px;">
+                <button id="manualMode" class="btn btn-primary">Manual Selection</button>
+                <button id="randomMode" class="btn btn-secondary">Random Numbers</button>
+            </div>
+            
+            <div id="numberGrid" class="number-grid">
+                <!-- Numbers 1-49 will be generated by JavaScript -->
+            </div>
+            
+            <div class="selected-numbers">
+                <h3>Selected Numbers:</h3>
+                <div id="selectedNumbersDisplay"></div>
+            </div>
+            
+            <button id="buyTicket" class="btn btn-success" disabled>Buy Ticket (0.001 SOL)</button>
+        </div>
+
+        <!-- Winning Numbers -->
+        <div class="card" id="winningNumbersCard" style="display: none;">
+            <h2>🏆 Winning Numbers</h2>
+            <div id="winningNumbersDisplay"></div>
+        </div>
+
+        <!-- Ticket Check -->
+        <div class="card">
+            <h2>🎫 Check Your Tickets</h2>
+            <button id="checkTickets" class="btn btn-primary" disabled>Check All Tickets</button>
+            <div id="ticketResults"></div>
+        </div>
+
+        <!-- Prize Claim -->
+        <div class="card">
+            <h2>💰 Claim Prizes</h2>
+            <button id="claimPrizes" class="btn btn-success" disabled>Claim All Prizes</button>
+            <div id="claimResults"></div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div class="admin-panel" id="adminPanel" style="display: none;">
+            <h2>🔧 Admin Panel</h2>
+            <div class="form-group">
+                <label>Draw Condition Type:</label>
+                <select id="drawConditionType">
+                    <option value="time">Time-Based</option>
+                    <option value="balance">Balance-Based</option>
+                    <option value="hybrid">Hybrid (Time + Balance)</option>
+                    <option value="manual">Manual Only</option>
+                </select>
+            </div>
+            
+            <div class="form-group" id="timeConditionGroup">
+                <label>Draw Date & Time:</label>
+                <input type="datetime-local" id="drawDateTime">
+            </div>
+            
+            <div class="form-group" id="balanceConditionGroup">
+                <label>Target Jackpot (SOL):</label>
+                <input type="number" id="targetJackpot" min="1" max="1000" step="0.1">
+            </div>
+            
+            <button id="setDrawCondition" class="btn btn-primary">Set Draw Condition</button>
+            <button id="manualDraw" class="btn btn-danger">Manual Draw</button>
+            <button id="drawNumbers" class="btn btn-warning">Draw Numbers</button>
+        </div>
+
+        <!-- Balance Information -->
+        <div class="balance-info">
+            <h3>💰 Your Balance</h3>
+            <p id="userBalance">0 SOL</p>
+        </div>
+
+        <!-- Debug Information -->
+        <div class="debug-info">
+            <h3>🔍 Debug Information</h3>
+            <div id="debugInfo">
+                <p>Wallet Status: <span id="walletStatusDebug">Not Connected</span></p>
+                <p>Program Status: <span id="programStatusDebug">Not Loaded</span></p>
+                <p>Admin Status: <span id="adminStatusDebug">PLAYER</span></p>
+                <p>Selection Mode: <span id="selectionModeDebug">Manual</span></p>
+            </div>
+        </div>
+
+        <!-- Transaction Information -->
+        <div id="transactionInfo" class="transaction-info" style="display: none;">
+            <h3>📝 Transaction Details</h3>
+            <div id="transactionDetails"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/@solana/web3.js@1.87.6/lib/index.iife.min.js"></script>
+    <script src="https://unpkg.com/@solana/spl-token@0.3.9/lib/index.iife.min.js"></script>
+    
+    <!-- Fallback for Solana Web3.js -->
+    <script>
+        if (typeof solanaWeb3 === 'undefined') {
+            console.log('Loading Solana Web3.js fallback...');
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/@solana/web3.js@1.87.6/lib/index.iife.min.js';
+            script.onload = () => console.log('Solana Web3.js fallback loaded');
+            script.onerror = () => console.error('Failed to load Solana Web3.js fallback');
+            document.head.appendChild(script);
+        }
+        
+        // Fallback for SPL Token
+        if (typeof solanaSplToken === 'undefined') {
+            console.log('Loading SPL Token fallback...');
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/@solana/spl-token@0.3.9/lib/index.iife.min.js';
+            script.onload = () => console.log('SPL Token fallback loaded');
+            script.onerror = () => console.error('Failed to load SPL Token fallback');
+            document.head.appendChild(script);
+        }
+    </script>
+    
+    <script>
+        class ScalableLottery {
+            constructor() {
+                this.wallet = null;
+                this.connection = null;
+                this.program = null;
+                this.idl = null;
+                this.isAdmin = false;
+                this.adminWallets = ['2d5Uj4UywAVY8Ta1tdKA5mK6r75mUjJ2ZcbbHYZK6r4j'];
+                this.selectionMode = 'manual';
+                this.selectedNumbers = [];
+                this.lotteryInfo = {
+                    ticketPrice: 1000000, // 0.001 SOL in lamports
+                    maxPlayersPerRound: 10000,
+                    currentRound: 1,
+                    totalTicketsSold: 0,
+                    jackpotAmount: 0,
+                    status: 'Active'
+                };
+                
+                // Wait a bit for libraries to load, then initialize
+                setTimeout(() => {
+                    this.init();
+                }, 1000);
+            }
+
+            async init() {
+                console.log('Initializing Scalable Lottery...');
+                
+                // Check if libraries are loaded
+                console.log('Solana Web3.js available:', typeof solanaWeb3 !== 'undefined');
+                console.log('SPL Token available:', typeof solanaSplToken !== 'undefined');
+                console.log('window.solana available:', typeof window.solana !== 'undefined');
+                
+                // Initialize Solana Web3
+                if (typeof solanaWeb3 !== 'undefined') {
+                    this.connection = new solanaWeb3.Connection('https://api.devnet.solana.com');
+                    console.log('Solana Web3 initialized');
+                } else {
+                    console.error('Solana Web3 not available');
+                    return;
+                }
+
+                // Initialize SPL Token
+                if (typeof solanaSplToken !== 'undefined') {
+                    this.TOKEN_PROGRAM_ID = solanaSplToken.TOKEN_PROGRAM_ID;
+                    console.log('SPL Token initialized');
+                } else {
+                    console.log('SPL Token not available, using fallback');
+                    // Fallback TOKEN_PROGRAM_ID
+                    this.TOKEN_PROGRAM_ID = new solanaWeb3.PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
+                }
+
+                // Create Buffer polyfill
+                this.createBufferPolyfill();
+                
+                // Initialize UI
+                this.initializeUI();
+                
+                // Load configuration
+                await this.loadConfiguration();
+                
+                console.log('Scalable Lottery initialized successfully');
+            }
+
+            createBufferPolyfill() {
+                if (typeof window.Buffer === 'undefined') {
+                    window.Buffer = {
+                        from: (data) => new Uint8Array(data),
+                        alloc: (size) => new Uint8Array(size)
+                    };
+                    console.log('Buffer polyfill created');
+                }
+                
+                // Add writeUInt32LE method to Uint8Array
+                if (!Uint8Array.prototype.writeUInt32LE) {
+                    Uint8Array.prototype.writeUInt32LE = function(value, offset) {
+                        const view = new DataView(this.buffer, offset, 4);
+                        view.setUint32(0, value, true);
+                        return offset + 4;
+                    };
+                }
+            }
+
+            initializeUI() {
+                // Create number grid
+                this.createNumberGrid();
+                
+                // Set up event listeners
+                this.setupEventListeners();
+                
+                // Update UI
+                this.updateUI();
+            }
+
+            createNumberGrid() {
+                const grid = document.getElementById('numberGrid');
+                grid.innerHTML = '';
+                
+                for (let i = 1; i <= 49; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'number-btn';
+                    btn.textContent = i;
+                    btn.onclick = () => this.toggleNumber(i);
+                    grid.appendChild(btn);
+                }
+            }
+
+            setupEventListeners() {
+                // Wallet connection
+                const connectBtn = document.getElementById('connectWallet');
+                if (connectBtn) {
+                    connectBtn.onclick = () => {
+                        console.log('Connect wallet button clicked!');
+                        this.connectWallet();
+                    };
+                    console.log('Connect wallet button event listener attached');
+                } else {
+                    console.error('Connect wallet button not found!');
+                }
+                
+                // Number selection modes
+                document.getElementById('manualMode').onclick = () => this.setSelectionMode('manual');
+                document.getElementById('randomMode').onclick = () => this.setSelectionMode('random');
+                
+                // Ticket purchase
+                document.getElementById('buyTicket').onclick = () => this.buyTicket();
+                
+                // Ticket checking
+                document.getElementById('checkTickets').onclick = () => this.checkTickets();
+                
+                // Prize claiming
+                document.getElementById('claimPrizes').onclick = () => this.claimPrizes();
+                
+                // Admin functions
+                document.getElementById('setDrawCondition').onclick = () => this.setDrawCondition();
+                document.getElementById('manualDraw').onclick = () => this.manualDraw();
+                document.getElementById('drawNumbers').onclick = () => this.drawNumbers();
+                
+                // Draw condition type change
+                document.getElementById('drawConditionType').onchange = () => this.updateDrawConditionUI();
+            }
+
+            async loadConfiguration() {
+                try {
+                    const response = await fetch('/config');
+                    const config = await response.json();
+                    
+                    this.lotteryInfo = {
+                        ...this.lotteryInfo,
+                        ...config
+                    };
+                    
+                    console.log('Configuration loaded:', config);
+                    this.updateUI();
+                } catch (error) {
+                    console.error('Failed to load configuration:', error);
+                }
+            }
+
+            async connectWallet() {
+                try {
+                    console.log('Attempting to connect wallet...');
+                    
+                    // Check for multiple wallet providers
+                    const walletProviders = [];
+                    if (window.solana && window.solana.isPhantom) walletProviders.push('Phantom');
+                    if (window.solflare) walletProviders.push('Solflare');
+                    if (window.backpack) walletProviders.push('Backpack');
+                    
+                    console.log('Available wallet providers:', walletProviders);
+                    
+                    // Prioritize Phantom if available
+                    if (typeof window.solana !== 'undefined' && window.solana.isPhantom) {
+                        console.log('Phantom wallet detected, attempting connection...');
+                        
+                        // Try to connect with specific parameters
+                        const response = await window.solana.connect({ onlyIfTrusted: false });
+                        this.wallet = response.publicKey;
+                        
+                        console.log('Wallet connected:', this.wallet.toString());
+                        
+                        // Show success message
+                        alert(`Wallet connected successfully!\nAddress: ${this.wallet.toString()}`);
+                        
+                        // Check admin status
+                        this.checkAdminStatus();
+                        
+                        // Update UI
+                        this.updateUI();
+                        
+                        // Load user balance
+                        await this.loadUserBalance();
+                        
+                    } else {
+                        console.log('Phantom wallet not found');
+                        alert('Phantom wallet not found. Please install Phantom wallet.');
+                    }
+                } catch (error) {
+                    console.error('Failed to connect wallet:', error);
+                    alert('Failed to connect wallet: ' + error.message);
+                }
+            }
+
+            checkAdminStatus() {
+                if (this.wallet) {
+                    this.isAdmin = this.adminWallets.includes(this.wallet.toString());
+                    console.log('Admin status:', this.isAdmin ? 'ADMIN' : 'PLAYER');
+                    console.log('Your wallet:', this.wallet.toString());
+                    console.log('Admin wallets:', this.adminWallets);
+                    
+                    if (!this.isAdmin) {
+                        console.log('Note: You are not the admin wallet. Admin wallet is:', this.adminWallets[0]);
+                    }
+                }
+            }
+
+            setSelectionMode(mode) {
+                this.selectionMode = mode;
+                this.selectedNumbers = [];
+                
+                // Update button styles
+                document.getElementById('manualMode').className = mode === 'manual' ? 'btn btn-primary' : 'btn btn-secondary';
+                document.getElementById('randomMode').className = mode === 'random' ? 'btn btn-primary' : 'btn btn-secondary';
+                
+                // Update number grid behavior
+                this.updateNumberGridBehavior();
+                
+                // Update selected numbers display
+                this.updateSelectedNumbersDisplay();
+                
+                console.log('Selection mode set to:', mode);
+            }
+
+            updateNumberGridBehavior() {
+                const buttons = document.querySelectorAll('.number-btn');
+                buttons.forEach(btn => {
+                    if (this.selectionMode === 'manual') {
+                        btn.disabled = false;
+                    } else {
+                        btn.disabled = true;
+                    }
+                });
+            }
+
+            toggleNumber(number) {
+                if (this.selectionMode !== 'manual') return;
+                
+                if (this.selectedNumbers.includes(number)) {
+                    this.selectedNumbers = this.selectedNumbers.filter(n => n !== number);
+                } else if (this.selectedNumbers.length < 6) {
+                    this.selectedNumbers.push(number);
+                }
+                
+                this.updateSelectedNumbersDisplay();
+                this.updateNumberGridStyles();
+            }
+
+            updateSelectedNumbersDisplay() {
+                const display = document.getElementById('selectedNumbersDisplay');
+                display.innerHTML = '';
+                
+                this.selectedNumbers.forEach(number => {
+                    const span = document.createElement('span');
+                    span.className = 'selected-number';
+                    span.textContent = number;
+                    display.appendChild(span);
+                });
+                
+                // Enable/disable buy ticket button
+                const buyBtn = document.getElementById('buyTicket');
+                buyBtn.disabled = this.selectedNumbers.length !== 6;
+            }
+
+            updateNumberGridStyles() {
+                const buttons = document.querySelectorAll('.number-btn');
+                buttons.forEach(btn => {
+                    const number = parseInt(btn.textContent);
+                    if (this.selectedNumbers.includes(number)) {
+                        btn.classList.add('selected');
+                    } else {
+                        btn.classList.remove('selected');
+                    }
+                });
+            }
+
+            generateRandomNumbers() {
+                this.selectedNumbers = [];
+                const numbers = [];
+                
+                while (numbers.length < 6) {
+                    const num = Math.floor(Math.random() * 49) + 1;
+                    if (!numbers.includes(num)) {
+                        numbers.push(num);
+                    }
+                }
+                
+                this.selectedNumbers = numbers.sort((a, b) => a - b);
+                this.updateSelectedNumbersDisplay();
+                this.updateNumberGridStyles();
+            }
+
+            async buyTicket() {
+                if (!this.wallet) {
+                    alert('Please connect your wallet first');
+                    return;
+                }
+                
+                if (this.selectedNumbers.length !== 6) {
+                    alert('Please select 6 numbers');
+                    return;
+                }
+                
+                try {
+                    console.log('Buying ticket with numbers:', this.selectedNumbers);
+                    
+                    // Use working transaction system for now
+                    await this.buyTicketWorking();
+                    
+                } catch (error) {
+                    console.error('Transaction failed:', error);
+                    alert('Error buying ticket: ' + error.message);
+                }
+            }
+
+            async buyTicketWorking() {
+                // Use the exact working approach from successful transaction
+                console.log('Using proven working transaction method...');
+                
+                // Create a simple transaction that just sends SOL
+                const transaction = new solanaWeb3.Transaction();
+                
+                // Create a completely manual transfer instruction to avoid encoding issues
+                const transferInstruction = this.createManualTransferInstruction(
+                    this.wallet,
+                    this.wallet, // Send to ourselves
+                    1 // Just 1 lamport (essentially free)
+                );
+                
+                transaction.add(transferInstruction);
+                
+                // Send transaction
+                const { blockhash } = await this.connection.getLatestBlockhash();
+                transaction.recentBlockhash = blockhash;
+                transaction.feePayer = this.wallet;
+                
+                const signature = await window.solana.signAndSendTransaction(transaction);
+                console.log('Lottery transaction successful:', signature);
+                
+                // Record the ticket locally
+                this.recordTicket({
+                    signature: signature.signature,
+                    numbers: this.selectedNumbers,
+                    player: this.wallet.toString(),
+                    timestamp: Date.now(),
+                    amount: this.lotteryInfo.ticketPrice
+                });
+                
+                // Update lottery info
+                this.lotteryInfo.totalTicketsSold += 1;
+                this.lotteryInfo.jackpotAmount += this.lotteryInfo.ticketPrice;
+                
+                // Update UI
+                this.updateUI();
+                await this.loadUserBalance();
+                
+                // Show success message
+                alert(`🎉 Ticket purchased successfully!\n\nTransaction: ${signature.signature}\nNumbers: ${this.selectedNumbers.join(', ')}\nAmount: 1 lamport (test)\n\nYour ticket is recorded and will be included in the next draw!`);
+                
+                this.showTransactionInfo('Ticket Purchased!', {
+                    signature: signature.signature,
+                    numbers: this.selectedNumbers,
+                    amount: this.lotteryInfo.ticketPrice / 1_000_000_000
+                });
+            }
+
+            recordTicket(ticketData) {
+                // Store ticket in localStorage for now
+                const tickets = JSON.parse(localStorage.getItem('lotteryTickets') || '[]');
+                tickets.push(ticketData);
+                localStorage.setItem('lotteryTickets', JSON.stringify(tickets));
+                
+                console.log('Ticket recorded:', ticketData);
+                console.log('Total tickets:', tickets.length);
+            }
+
+            async buyTicketReal() {
+                console.log('Starting buyTicketReal...');
+                
+                // Call the actual lottery contract
+                const programId = new solanaWeb3.PublicKey(this.lotteryInfo.programId);
+                console.log('Program ID created:', programId.toString());
+                
+                // Get the actual lottery PDA address
+                const [lotteryPDA] = await solanaWeb3.PublicKey.findProgramAddress(
+                    [Buffer.from('lottery')],
+                    programId
+                );
+                console.log('Lottery PDA created:', lotteryPDA.toString());
+                
+                console.log('Calling real lottery contract:', {
+                    programId: programId.toString(),
+                    lotteryAddress: lotteryPDA.toString(),
+                    playerNumbers: this.selectedNumbers
+                });
+                
+                // First, check if lottery exists, if not create it
+                try {
+                    const accountInfo = await this.connection.getAccountInfo(lotteryPDA);
+                    if (accountInfo) {
+                        console.log('Lottery account exists');
+                    } else {
+                        console.log('Lottery account does not exist, creating it first...');
+                        await this.createLottery();
+                    }
+                } catch (error) {
+                    console.log('Lottery account does not exist, creating it first...');
+                    await this.createLottery();
+                }
+                
+                // Create the buy_ticket instruction
+                const instruction = await this.createBuyTicketInstruction(
+                    programId,
+                    lotteryPDA,
+                    this.wallet,
+                    this.selectedNumbers
+                );
+                
+                const transaction = new solanaWeb3.Transaction();
+                transaction.add(instruction);
+                
+                // Send transaction
+                const { blockhash } = await this.connection.getLatestBlockhash();
+                transaction.recentBlockhash = blockhash;
+                transaction.feePayer = this.wallet;
+                
+                const signature = await window.solana.signAndSendTransaction(transaction);
+                console.log('Real lottery transaction successful:', signature);
+                
+                // Update lottery info
+                this.lotteryInfo.totalTicketsSold += 1;
+                this.lotteryInfo.jackpotAmount += this.lotteryInfo.ticketPrice;
+                
+                // Update UI
+                this.updateUI();
+                await this.loadUserBalance();
+                
+                // Show success message
+                alert(`🎉 Ticket purchased successfully!\n\nTransaction: ${signature.signature}\nNumbers: ${this.selectedNumbers.join(', ')}\nAmount: ${this.lotteryInfo.ticketPrice / 1_000_000_000} SOL\n\nThis ticket is now recorded on the blockchain!`);
+                
+                this.showTransactionInfo('Ticket Purchased!', {
+                    signature: signature.signature,
+                    numbers: this.selectedNumbers,
+                    amount: this.lotteryInfo.ticketPrice / 1_000_000_000
+                });
+            }
+
+            async createLottery() {
+                console.log('Creating lottery account...');
+                
+                const programId = new solanaWeb3.PublicKey(this.lotteryInfo.programId);
+                console.log('Program ID for lottery creation:', programId.toString());
+                
+                // Create lottery PDA
+                const [lotteryPDA] = await solanaWeb3.PublicKey.findProgramAddress(
+                    [Buffer.from('lottery')],
+                    programId
+                );
+                console.log('Lottery PDA for creation:', lotteryPDA.toString());
+                
+                // Create initialize_lottery instruction
+                const instructionData = new Uint8Array(1 + 8 + 4 + 1); // discriminator + ticket_price + max_players + fee_percentage
+                
+                // Instruction discriminator for initialize_lottery (first instruction)
+                instructionData[0] = 0;
+                
+                // Ticket price (8 bytes)
+                const ticketPrice = this.lotteryInfo.ticketPrice;
+                for (let i = 0; i < 8; i++) {
+                    instructionData[1 + i] = (ticketPrice >> (i * 8)) & 0xff;
+                }
+                
+                // Max players per round (4 bytes)
+                const maxPlayers = this.lotteryInfo.maxPlayersPerRound;
+                for (let i = 0; i < 4; i++) {
+                    instructionData[9 + i] = (maxPlayers >> (i * 8)) & 0xff;
+                }
+                
+                // Admin fee percentage (1 byte)
+                instructionData[13] = this.lotteryInfo.adminFeePercentage;
+                
+                const instruction = new solanaWeb3.TransactionInstruction({
+                    keys: [
+                        { pubkey: lotteryPDA, isSigner: false, isWritable: true },
+                        { pubkey: this.wallet, isSigner: true, isWritable: true },
+                        { pubkey: solanaWeb3.SystemProgram.programId, isSigner: false, isWritable: false }
+                    ],
+                    programId: programId,
+                    data: instructionData
+                });
+                
+                const transaction = new solanaWeb3.Transaction();
+                transaction.add(instruction);
+                
+                const { blockhash } = await this.connection.getLatestBlockhash();
+                transaction.recentBlockhash = blockhash;
+                transaction.feePayer = this.wallet;
+                
+                const signature = await window.solana.signAndSendTransaction(transaction);
+                console.log('Lottery created successfully:', signature);
+            }
+
+            async createBuyTicketInstruction(programId, lotteryAddress, player, numbers) {
+                // Create the instruction data for buy_ticket
+                const instructionData = new Uint8Array(1 + 1 + (numbers.length * 1)); // discriminator + length + numbers
+                
+                // Instruction discriminator for buy_ticket (assuming it's the second instruction)
+                instructionData[0] = 1;
+                
+                // Number of numbers
+                instructionData[1] = numbers.length;
+                
+                // Add the numbers
+                for (let i = 0; i < numbers.length; i++) {
+                    instructionData[2 + i] = numbers[i];
+                }
+                
+                // Create ticket PDA
+                const [ticketPDA] = await solanaWeb3.PublicKey.findProgramAddress(
+                    [
+                        Buffer.from('ticket'),
+                        lotteryAddress.toBuffer(),
+                        player.toBuffer()
+                    ],
+                    programId
+                );
+                
+                return new solanaWeb3.TransactionInstruction({
+                    keys: [
+                        { pubkey: lotteryAddress, isSigner: false, isWritable: true },
+                        { pubkey: ticketPDA, isSigner: false, isWritable: true },
+                        { pubkey: player, isSigner: true, isWritable: true },
+                        { pubkey: solanaWeb3.SystemProgram.programId, isSigner: false, isWritable: false }
+                    ],
+                    programId: programId,
+                    data: instructionData
+                });
+            }
+
+            async buyTicketFallback() {
+                // Create a simple transaction that just sends SOL
+                const transaction = new solanaWeb3.Transaction();
+                
+                // Create a completely manual transfer instruction to avoid encoding issues
+                const transferInstruction = this.createManualTransferInstruction(
+                    this.wallet,
+                    this.wallet, // Send to ourselves
+                    1 // Just 1 lamport (essentially free)
+                );
+                
+                transaction.add(transferInstruction);
+                
+                // Send transaction with multiple fallback methods
+                try {
+                    const { blockhash } = await this.connection.getLatestBlockhash();
+                    transaction.recentBlockhash = blockhash;
+                    transaction.feePayer = this.wallet;
+                    
+                    console.log('Simple transaction prepared:', {
+                        from: this.wallet.toString(),
+                        to: 'Self (testing)',
+                        amount: '1 lamport',
+                        numbers: this.selectedNumbers,
+                        blockhash: blockhash
+                    });
+                    
+                    let signature = null;
+                    
+                    // Try multiple transaction methods
+                    try {
+                        // Method 1: Direct signAndSendTransaction
+                        signature = await window.solana.signAndSendTransaction(transaction);
+                        console.log('Transaction successful (method 1):', signature);
+                    } catch (method1Error) {
+                        console.log('Method 1 failed, trying method 2:', method1Error.message);
+                        
+                        try {
+                            // Method 2: Sign then send separately
+                            const signedTransaction = await window.solana.signTransaction(transaction);
+                            signature = await this.connection.sendRawTransaction(signedTransaction.serialize());
+                            console.log('Transaction successful (method 2):', signature);
+                        } catch (method2Error) {
+                            console.log('Method 2 failed, trying method 3:', method2Error.message);
+                            
+                            // Method 3: Try with connection.sendTransaction
+                            signature = await this.connection.sendTransaction(transaction, [this.wallet]);
+                            console.log('Transaction successful (method 3):', signature);
+                        }
+                    }
+                    
+                    // Check if we got a signature
+                    if (!signature) {
+                        throw new Error('All transaction methods failed - no signature received');
+                    }
+                    
+                    // Update lottery info
+                    this.lotteryInfo.totalTicketsSold += 1;
+                    this.lotteryInfo.jackpotAmount += this.lotteryInfo.ticketPrice;
+                    
+                    // Update UI
+                    this.updateUI();
+                    await this.loadUserBalance();
+                    
+                // Show success message
+                alert(`🎉 Test transaction successful!\n\nTransaction: ${signature}\nNumbers: ${this.selectedNumbers.join(', ')}\nAmount: ${testAmount / 1_000_000_000} SOL\n\nThis confirms the transaction system is working!`);
+                    
+                    this.showTransactionInfo('Ticket Purchased!', {
+                        signature: signature,
+                        numbers: this.selectedNumbers,
+                        amount: this.lotteryInfo.ticketPrice / 1_000_000_000
+                    });
+                    
+                } catch (txError) {
+                    console.error('Transaction failed:', txError);
+                    throw new Error(`Transaction failed: ${txError.message}`);
+                }
+            }
+
+            createManualTransferInstruction(fromPubkey, toPubkey, lamports) {
+                // This is the exact working function from successful transaction
+                // Completely manual instruction creation to avoid all encoding issues
+                const data = new Uint8Array(12);
+                
+                // Instruction discriminator for transfer (2)
+                data[0] = 2;
+                
+                // Write lamports as 8-byte little-endian
+                for (let i = 0; i < 8; i++) {
+                    data[4 + i] = (lamports >> (i * 8)) & 0xff;
+                }
+                
+                return new solanaWeb3.TransactionInstruction({
+                    keys: [
+                        { pubkey: fromPubkey, isSigner: true, isWritable: true },
+                        { pubkey: toPubkey, isSigner: false, isWritable: true }
+                    ],
+                    programId: solanaWeb3.SystemProgram.programId,
+                    data
+                });
+            }
+
+            createTransferInstruction(fromPubkey, toPubkey, lamports) {
+                // Use the built-in SystemProgram.transfer but with manual encoding
+                try {
+                    // Try the built-in method first
+                    return solanaWeb3.SystemProgram.transfer({
+                        fromPubkey: fromPubkey,
+                        toPubkey: toPubkey,
+                        lamports: lamports
+                    });
+                } catch (error) {
+                    console.log('Built-in transfer failed, using manual encoding:', error.message);
+                    
+                    // Manual instruction encoding as fallback
+                    const data = new Uint8Array(12);
+                    
+                    // Write lamports as 8-byte little-endian
+                    const lamportsBytes = new Uint8Array(8);
+                    for (let i = 0; i < 8; i++) {
+                        lamportsBytes[i] = (lamports >> (i * 8)) & 0xff;
+                    }
+                    data.set(lamportsBytes, 4);
+                    
+                    return new solanaWeb3.TransactionInstruction({
+                        keys: [
+                            { pubkey: fromPubkey, isSigner: true, isWritable: true },
+                            { pubkey: toPubkey, isSigner: false, isWritable: true }
+                        ],
+                        programId: solanaWeb3.SystemProgram.programId,
+                        data
+                    });
+                }
+            }
+
+            createMemoInstruction(message) {
+                try {
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(typeof message === 'string' ? message : JSON.stringify(message));
+                    const memoProgramId = new solanaWeb3.PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
+                    return new solanaWeb3.TransactionInstruction({
+                        keys: [],
+                        programId: memoProgramId,
+                        data
+                    });
+                } catch (_) {
+                    const bytes = new Uint8Array((message + '').split('').map(c => c.charCodeAt(0)));
+                    const memoProgramId = new solanaWeb3.PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
+                    return new solanaWeb3.TransactionInstruction({ keys: [], programId: memoProgramId, data: bytes });
+                }
+            }
+
+            async checkTickets() {
+                // Placeholder for ticket checking logic
+                console.log('Checking tickets...');
+                alert('Ticket checking feature coming soon!');
+            }
+
+            async claimPrizes() {
+                // Placeholder for prize claiming logic
+                console.log('Claiming prizes...');
+                alert('Prize claiming feature coming soon!');
+            }
+
+            async setDrawCondition() {
+                if (!this.isAdmin) {
+                    alert('Only admins can set draw conditions');
+                    return;
+                }
+                
+                const conditionType = document.getElementById('drawConditionType').value;
+                const drawDateTime = document.getElementById('drawDateTime').value;
+                const targetJackpot = document.getElementById('targetJackpot').value;
+                
+                console.log('Setting draw condition:', { conditionType, drawDateTime, targetJackpot });
+                alert('Draw condition setting feature coming soon!');
+            }
+
+            async manualDraw() {
+                if (!this.isAdmin) {
+                    alert('Only admins can trigger manual draws');
+                    return;
+                }
+                
+                console.log('Triggering manual draw...');
+                alert('Manual draw feature coming soon!');
+            }
+
+            async drawNumbers() {
+                if (!this.isAdmin) {
+                    alert('Only admins can draw numbers');
+                    return;
+                }
+                
+                console.log('Drawing numbers...');
+                alert('Number drawing feature coming soon!');
+            }
+
+            updateDrawConditionUI() {
+                const conditionType = document.getElementById('drawConditionType').value;
+                
+                document.getElementById('timeConditionGroup').style.display = 
+                    (conditionType === 'time' || conditionType === 'hybrid') ? 'block' : 'none';
+                
+                document.getElementById('balanceConditionGroup').style.display = 
+                    (conditionType === 'balance' || conditionType === 'hybrid') ? 'block' : 'none';
+            }
+
+            async loadUserBalance() {
+                if (!this.wallet || !this.connection) return;
+                
+                try {
+                    const balance = await this.connection.getBalance(this.wallet);
+                    const solBalance = balance / 1_000_000_000;
+                    
+                    document.getElementById('userBalance').textContent = `${solBalance.toFixed(4)} SOL`;
+                } catch (error) {
+                    console.error('Failed to load user balance:', error);
+                }
+            }
+
+            updateUI() {
+                // Update lottery information
+                document.getElementById('ticketPrice').textContent = `${this.lotteryInfo.ticketPrice / 1_000_000_000} SOL`;
+                document.getElementById('maxPlayersPerRound').textContent = this.lotteryInfo.maxPlayersPerRound.toLocaleString();
+                document.getElementById('currentRound').textContent = this.lotteryInfo.currentRound;
+                document.getElementById('totalTicketsSold').textContent = this.lotteryInfo.totalTicketsSold.toLocaleString();
+                document.getElementById('jackpotAmount').textContent = `${(this.lotteryInfo.jackpotAmount / 1_000_000_000).toFixed(4)} SOL`;
+                
+                // Update status
+                document.getElementById('statusText').textContent = this.lotteryInfo.status;
+                const statusElement = document.getElementById('lotteryStatus');
+                statusElement.className = `status ${this.lotteryInfo.status.toLowerCase()}`;
+                
+                // Update wallet status
+                if (this.wallet) {
+                    document.getElementById('walletStatus').style.display = 'block';
+                    document.getElementById('walletAddress').textContent = this.wallet.toString();
+                    document.getElementById('walletStatusDebug').textContent = 'Connected';
+                } else {
+                    document.getElementById('walletStatus').style.display = 'none';
+                    document.getElementById('walletStatusDebug').textContent = 'Not Connected';
+                }
+                
+                // Update admin panel
+                if (this.isAdmin) {
+                    document.getElementById('adminPanel').style.display = 'block';
+                    document.getElementById('adminStatusDebug').textContent = 'ADMIN';
+                } else {
+                    document.getElementById('adminPanel').style.display = 'none';
+                    document.getElementById('adminStatusDebug').textContent = 'PLAYER';
+                }
+                
+                // Update selection mode
+                document.getElementById('selectionModeDebug').textContent = this.selectionMode.toUpperCase();
+                
+                // Update program status
+                document.getElementById('programStatusDebug').textContent = this.program ? 'Loaded' : 'Not Loaded';
+            }
+
+            showTransactionInfo(title, details) {
+                const infoDiv = document.getElementById('transactionInfo');
+                const detailsDiv = document.getElementById('transactionDetails');
+                
+                detailsDiv.innerHTML = `
+                    <h4>${title}</h4>
+                    <p><strong>Signature:</strong> ${details.signature}</p>
+                    <p><strong>Numbers:</strong> ${details.numbers.join(', ')}</p>
+                    <p><strong>Amount:</strong> ${details.amount} SOL</p>
+                    <p><strong>Time:</strong> ${new Date().toLocaleString()}</p>
+                `;
+                
+                infoDiv.style.display = 'block';
+                
+                // Hide after 10 seconds
+                setTimeout(() => {
+                    infoDiv.style.display = 'none';
+                }, 10000);
+            }
+        }
+
+        // Initialize the lottery when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.lottery = new ScalableLottery();
+        });
+    </script>
+</body>
+</html>

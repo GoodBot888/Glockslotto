@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Correct Phantom Detection</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>Correct Phantom Wallet Detection</h1>
+    <button onclick="testPhantom()">Test Phantom</button>
+    <div id="result"></div>
+
+    <script>
+        async function testPhantom() {
+            const result = document.getElementById('result');
+            result.innerHTML = '';
+            
+            // Wait for Phantom to be ready
+            result.innerHTML += '<div class="info">Waiting for Phantom to load...</div>';
+            
+            // Check if Phantom is available
+            if (typeof window.solana !== 'undefined') {
+                result.innerHTML += '<div class="success">✅ window.solana found</div>';
+                
+                // Check if it's Phantom specifically
+                if (window.solana.isPhantom) {
+                    result.innerHTML += '<div class="success">✅ Phantom wallet detected</div>';
+                    
+                    // Try to connect
+                    try {
+                        result.innerHTML += '<div class="info">Attempting to connect...</div>';
+                        const response = await window.solana.connect();
+                        result.innerHTML += `<div class="success">✅ Connected! Address: ${response.publicKey.toString()}</div>`;
+                    } catch (error) {
+                        result.innerHTML += `<div class="error">❌ Connection failed: ${error.message}</div>`;
+                    }
+                } else {
+                    result.innerHTML += '<div class="error">❌ Not Phantom wallet</div>';
+                }
+            } else {
+                result.innerHTML += '<div class="error">❌ window.solana not found</div>';
+                
+                // Check if Phantom is loading
+                if (window.phantom) {
+                    result.innerHTML += '<div class="info">✅ window.phantom found (Phantom is loading)</div>';
+                } else {
+                    result.innerHTML += '<div class="error">❌ No Phantom detected at all</div>';
+                }
+            }
+        }
+        
+        // Wait for page to fully load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testPhantom();
+            }, 2000); // Wait 2 seconds for Phantom to load
+        });
+    </script>
+</body>
+</html>

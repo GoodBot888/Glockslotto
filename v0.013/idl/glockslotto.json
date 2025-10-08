@@ -1,0 +1,129 @@
+{
+  "version": "0.1.0",
+  "name": "glockslotto",
+  "instructions": [
+    {
+      "name": "createLottery",
+      "accounts": [
+        { "name": "lottery", "isMut": true, "isSigner": false },
+        { "name": "authority", "isMut": true, "isSigner": true },
+        { "name": "tokenMint", "isMut": false, "isSigner": false },
+        { "name": "systemProgram", "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "ticketPrice", "type": "u64" },
+        { "name": "numbersPerTicket", "type": "u8" },
+        { "name": "numberRange", "type": "u8" },
+        { "name": "endsAtSlot", "type": "u64" }
+      ]
+    },
+    {
+      "name": "buyTicket",
+      "accounts": [
+        { "name": "lottery", "isMut": true, "isSigner": false },
+        { "name": "ticket", "isMut": true, "isSigner": false },
+        { "name": "payer", "isMut": true, "isSigner": true },
+        { "name": "playerTokenAccount", "isMut": true, "isSigner": false },
+        { "name": "escrowTokenAccount", "isMut": true, "isSigner": false },
+        { "name": "tokenProgram", "isMut": false, "isSigner": false },
+        { "name": "systemProgram", "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "playerNumbers", "type": { "vec": "u8" } }
+      ]
+    },
+    {
+      "name": "drawNumbers",
+      "accounts": [
+        { "name": "lottery", "isMut": true, "isSigner": false },
+        { "name": "authority", "isMut": true, "isSigner": true }
+      ],
+      "args": []
+    },
+    {
+      "name": "fulfillDraw",
+      "accounts": [
+        { "name": "lottery", "isMut": true, "isSigner": false }
+      ],
+      "args": [
+        { "name": "randomness", "type": { "array": ["u8", 32] } }
+      ]
+    },
+    {
+      "name": "checkTicket",
+      "accounts": [
+        { "name": "lottery", "isMut": true, "isSigner": false },
+        { "name": "ticket", "isMut": true, "isSigner": false }
+      ],
+      "args": []
+    },
+    {
+      "name": "claimPrize",
+      "accounts": [
+        { "name": "lottery", "isMut": true, "isSigner": false },
+        { "name": "ticket", "isMut": true, "isSigner": false },
+        { "name": "winner", "isMut": true, "isSigner": true },
+        { "name": "winnerTokenAccount", "isMut": true, "isSigner": false },
+        { "name": "escrowTokenAccount", "isMut": true, "isSigner": false },
+        { "name": "lotteryAuthority", "isMut": false, "isSigner": false },
+        { "name": "tokenProgram", "isMut": false, "isSigner": false },
+        { "name": "systemProgram", "isMut": false, "isSigner": false }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "lottery",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "authority", "type": "publicKey" },
+          { "name": "ticketPrice", "type": "u64" },
+          { "name": "numbersPerTicket", "type": "u8" },
+          { "name": "numberRange", "type": "u8" },
+          { "name": "endsAtSlot", "type": "u64" },
+          { "name": "totalTickets", "type": "u64" },
+          { "name": "jackpotAmount", "type": "u64" },
+          { "name": "winningNumbers", "type": { "vec": "u8" } },
+          { "name": "isDrawn", "type": "bool" },
+          { "name": "tokenMint", "type": "publicKey" },
+          { "name": "bump", "type": "u8" }
+        ]
+      }
+    },
+    {
+      "name": "ticket",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "lottery", "type": "publicKey" },
+          { "name": "player", "type": "publicKey" },
+          { "name": "numbers", "type": { "vec": "u8" } },
+          { "name": "ticketId", "type": "u64" },
+          { "name": "matchCount", "type": "u8" },
+          { "name": "isWinner", "type": "bool" },
+          { "name": "prizeClaimed", "type": "bool" }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    { "code": 6000, "name": "InvalidNumberCount", "msg": "Invalid number count" },
+    { "code": 6001, "name": "NumberOutOfRange", "msg": "Number out of range" },
+    { "code": 6002, "name": "DuplicateNumbers", "msg": "Duplicate numbers not allowed" },
+    { "code": 6003, "name": "AlreadyDrawn", "msg": "Lottery already drawn" },
+    { "code": 6004, "name": "NoTickets", "msg": "No tickets sold" },
+    { "code": 6005, "name": "NotDrawn", "msg": "Lottery not drawn yet" },
+    { "code": 6006, "name": "NotWinner", "msg": "Not a winner" },
+    { "code": 6007, "name": "PrizeAlreadyClaimed", "msg": "Prize already claimed" },
+    { "code": 6008, "name": "NoPrize", "msg": "No prize for this match count" },
+    { "code": 6009, "name": "RandomnessExhausted", "msg": "Randomness exhausted" },
+    { "code": 6010, "name": "AlreadyChecked", "msg": "Ticket already checked" }
+  ],
+  "metadata": {
+    "address": "GlocksLotto1111111111111111111111111111111111"
+  }
+}
+
+

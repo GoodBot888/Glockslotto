@@ -1,0 +1,32 @@
+{
+  "name": "scalable-lottery",
+  "version": "0.2.0",
+  "description": "Scalable Solana lottery system for hundreds of thousands of players",
+  "main": "serve-config.js",
+  "scripts": {
+    "start": "node serve-config.js",
+    "dev": "node serve-config.js",
+    "build": "anchor build",
+    "deploy": "anchor deploy",
+    "test": "anchor test"
+  },
+  "keywords": [
+    "solana",
+    "lottery",
+    "blockchain",
+    "anchor",
+    "rust",
+    "scalable"
+  ],
+  "author": "Scalable Lottery Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "@coral-xyz/anchor": "^0.29.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

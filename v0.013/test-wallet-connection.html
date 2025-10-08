@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Wallet Connection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .wallet-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🔗 Test Solana Wallet Connection</h1>
+        <p>This will test if your Phantom wallet can connect to Solana devnet.</p>
+        
+        <button id="connectBtn" class="btn">Connect Phantom Wallet</button>
+        <button id="testConnection" class="btn" disabled>Test Devnet Connection</button>
+        <button id="getBalance" class="btn" disabled>Get Wallet Balance</button>
+        
+        <div id="status" class="status hidden"></div>
+        <div id="walletInfo" class="wallet-info hidden"></div>
+    </div>
+
+    <script src="https://unpkg.com/@solana/web3.js@latest/lib/index.iife.min.js"></script>
+    <script>
+        class WalletTester {
+            constructor() {
+                this.wallet = null;
+                this.connection = null;
+                this.isConnected = false;
+                
+                this.setupEventListeners();
+                this.checkPhantom();
+            }
+
+            setupEventListeners() {
+                document.getElementById('connectBtn').addEventListener('click', () => this.connectWallet());
+                document.getElementById('testConnection').addEventListener('click', () => this.testConnection());
+                document.getElementById('getBalance').addEventListener('click', () => this.getBalance());
+            }
+
+            checkPhantom() {
+                if (typeof window.solana !== 'undefined' && window.solana.isPhantom) {
+                    this.showStatus('✅ Phantom wallet detected!', 'success');
+                } else {
+                    this.showStatus('❌ Phantom wallet not found. Please install it first.', 'error');
+                }
+            }
+
+            async connectWallet() {
+                try {
+                    this.showStatus('Connecting to wallet...', 'info');
+                    
+                    if (typeof window.solana === 'undefined') {
+                        throw new Error('Phantom wallet not installed');
+                    }
+
+                    const response = await window.solana.connect();
+                    this.wallet = response.publicKey;
+                    this.connection = new solanaWeb3.Connection('https://api.devnet.solana.com', 'confirmed');
+                    this.isConnected = true;
+                    
+                    this.updateUI();
+                    this.showStatus('✅ Wallet connected successfully!', 'success');
+                    
+                } catch (error) {
+                    console.error('Wallet connection error:', error);
+                    this.showStatus('❌ Failed to connect wallet: ' + error.message, 'error');
+                }
+            }
+
+            async testConnection() {
+                try {
+                    this.showStatus('Testing devnet connection...', 'info');
+                    
+                    const version = await this.connection.getVersion();
+                    this.showStatus(`✅ Connected to Solana devnet! Version: ${version['solana-core']}`, 'success');
+                    
+                } catch (error) {
+                    console.error('Connection test error:', error);
+                    this.showStatus('❌ Failed to connect to devnet: ' + error.message, 'error');
+                }
+            }
+
+            async getBalance() {
+                try {
+                    this.showStatus('Getting wallet balance...', 'info');
+                    
+                    const balance = await this.connection.getBalance(this.wallet);
+                    const solBalance = balance / 1000000000; // Convert lamports to SOL
+                    
+                    this.showStatus(`✅ Wallet balance: ${solBalance} SOL`, 'success');
+                    
+                } catch (error) {
+                    console.error('Balance error:', error);
+                    this.showStatus('❌ Failed to get balance: ' + error.message, 'error');
+                }
+            }
+
+            updateUI() {
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('connectBtn').textContent = 'Connected';
+                document.getElementById('testConnection').disabled = false;
+                document.getElementById('getBalance').disabled = false;
+                
+                const walletInfo = document.getElementById('walletInfo');
+                walletInfo.innerHTML = `
+                    <strong>Wallet Address:</strong> ${this.wallet.toString()}<br>
+                    <strong>Network:</strong> Solana Devnet<br>
+                    <strong>RPC URL:</strong> https://api.devnet.solana.com
+                `;
+                walletInfo.classList.remove('hidden');
+            }
+
+            showStatus(message, type) {
+                const statusEl = document.getElementById('status');
+                statusEl.textContent = message;
+                statusEl.className = `status ${type}`;
+                statusEl.classList.remove('hidden');
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new WalletTester();
+        });
+    </script>
+</body>
+</html>

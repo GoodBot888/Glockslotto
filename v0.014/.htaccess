@@ -1,0 +1,25 @@
+# Ensure correct JSON content type and disable caching for config file
+<IfModule mod_headers.c>
+  <Files "lottery-config.json">
+    Header set Content-Type "application/json; charset=utf-8"
+    Header set Cache-Control "no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </Files>
+
+  # Basic security hardening (optional but recommended)
+  Header set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Fallback: if headers module is not available, prevent caching via rewrites
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_URI} ^/lottery-config\.json$
+  RewriteRule .* - [E=cache-control:no-store]
+</IfModule>
+
+# Serve index if directory is requested (optional convenience)
+DirectoryIndex real-lottery-frontend.html index.html
+
+

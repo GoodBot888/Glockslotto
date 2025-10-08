@@ -1,0 +1,31 @@
+{
+  "programId": "11111111111111111111111111111112",
+  "lotteryAddress": "36wDFb9zVcnmsg3sQ3GRhQWx9fWcGqn8VsoKSobfwz2o",
+  "tokenMint": "22tekTgH5gP8Cvd5LcwKfj1ohmsgPBqFHrFrmCQtpump",
+  "network": "devnet",
+  "rpcUrl": "https://api.devnet.solana.com",
+  "ticketPrice": 1000000,
+  "maxPlayersPerRound": 10000,
+  "currentRound": 1,
+  "totalTicketsSold": 0,
+  "jackpotAmount": 0,
+  "adminFeePercentage": 8,
+  "totalAdminFees": 0,
+  "status": "Active",
+  "drawCondition": {
+    "type": "manual",
+    "timeCondition": {
+      "drawTimestamp": 0,
+      "timezone": "UTC"
+    },
+    "balanceCondition": {
+      "targetLamports": 100000000000,
+      "minParticipants": 100
+    }
+  },
+  "adminWallets": [
+    "2d5Uj4UywAVY8Ta1tdKA5mK6r75mUjJ2ZcbbHYZK6r4j"
+  ],
+  "deployed": true,
+  "timestamp": "2025-01-21T00:00:00.000Z"
+}

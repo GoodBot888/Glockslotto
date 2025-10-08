@@ -1,0 +1,9 @@
+{
+  "programId": "GSePkqjJYJDj2vGbJexHwY63tChzLuYgJzebL6aisiLX",
+  "lotteryAddress": "36wDFb9zVcnmsg3sQ3GRhQWx9fWcGqn8VsoKSobfwz2o",
+  "tokenMint": "22tekTgH5gP8Cvd5LcwKfj1ohmsgPBqFHrFrmCQtpump",
+  "network": "devnet",
+  "rpcUrl": "https://api.devnet.solana.com",
+  "deployed": true,
+  "timestamp": "2025-09-17T02:43:03.421Z"
+}

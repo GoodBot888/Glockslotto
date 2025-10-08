@@ -1,0 +1,21 @@
+[package]
+name = "glockslotto"
+version = "0.1.0"
+description = "A Solana lottery program where players pick numbers"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "glockslotto"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+
+[dependencies]
+anchor-lang = "0.29.0"
+anchor-spl = "0.29.0"
+

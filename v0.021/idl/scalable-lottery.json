@@ -1,0 +1,476 @@
+{
+  "version": "0.2.0",
+  "name": "scalable_lottery",
+  "instructions": [
+    {
+      "name": "initializeLottery",
+      "accounts": [
+        {
+          "name": "lottery",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "authority",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "ticketPrice",
+          "type": "u64"
+        },
+        {
+          "name": "maxPlayersPerRound",
+          "type": "u32"
+        },
+        {
+          "name": "drawCondition",
+          "type": {
+            "defined": "DrawCondition"
+          }
+        }
+      ]
+    },
+    {
+      "name": "buyTicket",
+      "accounts": [
+        {
+          "name": "lottery",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "ticket",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "player",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "playerNumbers",
+          "type": {
+            "vec": "u8"
+          }
+        }
+      ]
+    },
+    {
+      "name": "setDrawCondition",
+      "accounts": [
+        {
+          "name": "lottery",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "authority",
+          "isMut": false,
+          "isSigner": true
+        }
+      ],
+      "args": [
+        {
+          "name": "newCondition",
+          "type": {
+            "defined": "DrawCondition"
+          }
+        }
+      ]
+    },
+    {
+      "name": "manualDraw",
+      "accounts": [
+        {
+          "name": "lottery",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "authority",
+          "isMut": false,
+          "isSigner": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "drawNumbers",
+      "accounts": [
+        {
+          "name": "lottery",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "authority",
+          "isMut": false,
+          "isSigner": true
+        }
+      ],
+      "args": [
+        {
+          "name": "randomness",
+          "type": {
+            "array": ["u8", 32]
+          }
+        }
+      ]
+    },
+    {
+      "name": "checkTicket",
+      "accounts": [
+        {
+          "name": "lottery",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "ticket",
+          "isMut": true,
+          "isSigner": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claimPrize",
+      "accounts": [
+        {
+          "name": "lottery",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "ticket",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "winner",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "winnerAccount",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "escrowAccount",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "lotteryAuthority",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "tokenProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Lottery",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "publicKey"
+          },
+          {
+            "name": "ticketPrice",
+            "type": "u64"
+          },
+          {
+            "name": "maxPlayersPerRound",
+            "type": "u32"
+          },
+          {
+            "name": "currentRound",
+            "type": "u32"
+          },
+          {
+            "name": "totalRounds",
+            "type": "u32"
+          },
+          {
+            "name": "currentRoundTickets",
+            "type": "u32"
+          },
+          {
+            "name": "totalTicketsSold",
+            "type": "u64"
+          },
+          {
+            "name": "jackpotAmount",
+            "type": "u64"
+          },
+          {
+            "name": "drawCondition",
+            "type": {
+              "defined": "DrawCondition"
+            }
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": "LotteryStatus"
+            }
+          },
+          {
+            "name": "winningNumbers",
+            "type": {
+              "vec": "u8"
+            }
+          },
+          {
+            "name": "createdAt",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ticket",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "lottery",
+            "type": "publicKey"
+          },
+          {
+            "name": "player",
+            "type": "publicKey"
+          },
+          {
+            "name": "numbers",
+            "type": {
+              "vec": "u8"
+            }
+          },
+          {
+            "name": "ticketId",
+            "type": "u64"
+          },
+          {
+            "name": "round",
+            "type": "u32"
+          },
+          {
+            "name": "matchCount",
+            "type": "u8"
+          },
+          {
+            "name": "isWinner",
+            "type": "bool"
+          },
+          {
+            "name": "prizeClaimed",
+            "type": "bool"
+          },
+          {
+            "name": "purchasedAt",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ],
+  "types": [
+    {
+      "name": "DrawCondition",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "TimeOnly",
+            "fields": [
+              {
+                "name": "timeCondition",
+                "type": {
+                  "defined": "TimeCondition"
+                }
+              }
+            ]
+          },
+          {
+            "name": "BalanceOnly",
+            "fields": [
+              {
+                "name": "balanceCondition",
+                "type": {
+                  "defined": "BalanceCondition"
+                }
+              }
+            ]
+          },
+          {
+            "name": "Hybrid",
+            "fields": [
+              {
+                "name": "time",
+                "type": {
+                  "defined": "TimeCondition"
+                }
+              },
+              {
+                "name": "balance",
+                "type": {
+                  "defined": "BalanceCondition"
+                }
+              }
+            ]
+          },
+          {
+            "name": "Manual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TimeCondition",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drawTimestamp",
+            "type": "i64"
+          },
+          {
+            "name": "timezone",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BalanceCondition",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "targetLamports",
+            "type": "u64"
+          },
+          {
+            "name": "minParticipants",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LotteryStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Drawing"
+          },
+          {
+            "name": "Completed"
+          },
+          {
+            "name": "Paused"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidNumberCount",
+      "msg": "Invalid number count"
+    },
+    {
+      "code": 6001,
+      "name": "NumberOutOfRange",
+      "msg": "Number out of range"
+    },
+    {
+      "code": 6002,
+      "name": "DuplicateNumbers",
+      "msg": "Duplicate numbers not allowed"
+    },
+    {
+      "code": 6003,
+      "name": "LotteryNotActive",
+      "msg": "Lottery not active"
+    },
+    {
+      "code": 6004,
+      "name": "LotteryNotDrawing",
+      "msg": "Lottery not drawing"
+    },
+    {
+      "code": 6005,
+      "name": "LotteryNotCompleted",
+      "msg": "Lottery not completed"
+    },
+    {
+      "code": 6006,
+      "name": "NotWinner",
+      "msg": "Not a winner"
+    },
+    {
+      "code": 6007,
+      "name": "PrizeAlreadyClaimed",
+      "msg": "Prize already claimed"
+    },
+    {
+      "code": 6008,
+      "name": "NoPrize",
+      "msg": "No prize for this match count"
+    },
+    {
+      "code": 6009,
+      "name": "RandomnessExhausted",
+      "msg": "Randomness exhausted"
+    },
+    {
+      "code": 6010,
+      "name": "Unauthorized",
+      "msg": "Unauthorized"
+    }
+  ],
+  "metadata": {
+    "address": "ScalableLottery1111111111111111111111111111111111"
+  }
+}
